@@ -10,6 +10,7 @@ from typing import Annotated
 from fastapi import BackgroundTasks, Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 
 from . import prompts
@@ -340,7 +341,8 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
             raise HTTPException(409, "Session and procedure are out of sync.")
         t0 = time.perf_counter()
         try:
-            verdict = gem().check_frame(data, _reference(proc, step.id), proc, step)
+            # In a worker thread: the call takes seconds and must not stall other requests.
+            verdict = await run_in_threadpool(gem().check_frame, data, _reference(proc, step.id), proc, step)
         except HTTPException:
             raise
         except Exception as e:
@@ -379,10 +381,15 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
         verdict = None
         cur = session.current
         if data is not None and cur is not None and cur.step_id == step_id and proc.step(step_id):
-            try:
-                verdict = gem().check_frame(data, _reference(proc, step_id), proc, proc.step(step_id))
-            except Exception:
-                log.exception("check during completion failed")
+            # The checker said "looks right" moments ago: accept on that instead of asking again.
+            verdict = S.recent_verdict(session, step_id, settings)
+            if verdict is None:
+                try:
+                    verdict = await run_in_threadpool(
+                        gem().check_frame, data, _reference(proc, step_id), proc, proc.step(step_id)
+                    )
+                except Exception:
+                    log.exception("check during completion failed")
         evidence = store.save_session_frame(session_id, f"done-{safe_id(step_id)}.jpg", data) if data else None
         updated, out = store.update_session(
             session_id, lambda s: S.complete_step(s, proc, step_id, verdict, settings, evidence, note)

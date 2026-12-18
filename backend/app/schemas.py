@@ -177,6 +177,10 @@ class Session(BaseModel):
     streak_step: str | None = None
     streak_count: int = 0
     last_alert_at: float | None = None
+    # The latest checker verdict, so a step can complete without a second call.
+    last_verdict: Verdict | None = None
+    last_verdict_step: str | None = None
+    last_verdict_at: float | None = None
     # When we last told the coach "this step looks complete", per step id.
     nudge_times: dict[str, float] = {}
 

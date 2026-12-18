@@ -5,7 +5,7 @@ import type { CheckResult, Procedure, Session, StepResult, Verdict } from "../ty
 import { STATUS_LABEL, clear, errorText, h, toast } from "../ui";
 
 const LIVE_FRAME_MS = 1000; // the Live API takes at most 1 frame per second
-const CHECK_MS = 2000; // checker cadence
+const CHECK_MS = 1500; // checker cadence
 
 const VERDICT_LABEL: Record<string, string> = {
   in_progress: "Working",
@@ -358,7 +358,8 @@ export function coachPage(root: HTMLElement, procedureId: string) {
     if (checking || finished || !session || !currentStep()) return;
     checking = true;
     try {
-      const blob = await snapshotBlob();
+      // Smaller frames for the frequent check: faster upload and answer. Evidence stays at 1280.
+      const blob = await snapshotBlob(768, 0.8);
       if (!blob) return;
       const r: CheckResult = await api.check(session.id, blob);
       if (!alive || r.stale) return;

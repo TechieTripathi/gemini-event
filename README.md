@@ -71,7 +71,7 @@ This prints mistakes caught, false alarms and median checker time, and writes `r
 
 ## Settings
 
-All settings go in `.env` (see `.env.example`): model names, fallback models, `DEVIATION_CONFIDENCE` (0.7), `DEVIATION_CONSECUTIVE` (2), `ALERT_COOLDOWN_S` (15), `CAPTURE_FPS` (3), `LIVE_VOICE`, `DATA_DIR`. Set `SHADOW_API_PORT` to move the backend off port 8787.
+All settings go in `.env` (see `.env.example`): model names, fallback models, `DEVIATION_CONFIDENCE` (0.7), `DEVIATION_CONSECUTIVE` (2), `DEVIATION_INSTANT_CONFIDENCE` (0.9, one deviation this sure alerts at once), `ALERT_COOLDOWN_S` (15), `VERDICT_REUSE_S` (4, a "looks right" verdict this recent completes a step without a new check), `CAPTURE_FPS` (3), `LIVE_VOICE`, `DATA_DIR`. Set `SHADOW_API_PORT` to move the backend off port 8787.
 
 ## Project layout
 

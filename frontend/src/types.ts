@@ -25,6 +25,19 @@ export interface Step {
   has_frame: boolean;
 }
 
+export interface TokenUsage {
+  input: number;
+  output: number;
+  calls: number;
+}
+
+/** Gemini tokens for one coaching session. Output includes thinking tokens. */
+export interface TokenSummary {
+  coach: { input: number; output: number; total: number; turns: number };
+  checker: { input: number; output: number; total: number; calls: number };
+  total: number;
+}
+
 export interface Procedure {
   id: string;
   title: string;
@@ -36,6 +49,7 @@ export interface Procedure {
   error: string | null;
   source: "video" | "manual";
   video_file: string | null;
+  tokens_capture?: TokenUsage | null;
   created_at: number;
   updated_at: number;
 }
@@ -87,6 +101,7 @@ export interface Summary {
   slowest_steps: string[];
   checks: number;
   check_latency_ms_median: number | null;
+  tokens?: TokenSummary;
   completed: boolean;
 }
 
@@ -134,6 +149,7 @@ export interface CheckResult {
   alert_message: string | null;
   resolved_message: string | null;
   looks_complete_message: string | null;
+  tokens?: TokenSummary;
 }
 
 export interface StepResult {

@@ -11,14 +11,14 @@ from fastapi import BackgroundTasks, Body, FastAPI, File, Form, HTTPException, U
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import prompts
 from . import sessions as S
 from .config import PROJECT_ROOT, Settings, load_settings
 from .demo import TERMINAL_BLOCK
 from .media import extract_frame, parse_ts
-from .schemas import ExtractedProcedure, Procedure, ProcedureUpdate, Step
+from .schemas import ExtractedProcedure, Procedure, ProcedureUpdate, Step, TokenUsage
 from .store import Store, safe_id
 
 log = logging.getLogger("shadow")
@@ -39,6 +39,13 @@ class TokenRequest(BaseModel):
 
 class SkipRequest(BaseModel):
     reason: str = ""
+
+
+class UsageIn(BaseModel):
+    """Tokens the live coach used in one turn, as Gemini Live reported them to the browser."""
+
+    input: int = Field(ge=0, le=5_000_000)
+    output: int = Field(ge=0, le=5_000_000)
 
 
 class EventIn(BaseModel):
@@ -121,8 +128,9 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
         if proc is None or not proc.video_file:
             return
         video = store.procedure_dir(procedure_id) / proc.video_file
+        tokens = TokenUsage()
         try:
-            extracted = gem().extract_procedure(video)
+            extracted = gem().extract_procedure(video, usage=tokens)
         except Exception as e:  # report any failure on the procedure page
             log.exception("capture failed")
             msg = e.detail if isinstance(e, HTTPException) else str(e)
@@ -147,6 +155,7 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
         def done(p: Procedure):
             p.title = p.title if p.title and p.title != "Processing…" else extracted.title
             p.station, p.tools, p.parts = extracted.station, extracted.tools, extracted.parts
+            p.tokens_capture = tokens
             p.steps = _steps_from(extracted.steps)
             _cut_frames(p)
             p.status, p.error, p.updated_at = "ready", None, time.time()
@@ -340,9 +349,12 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
         if step is None:
             raise HTTPException(409, "Session and procedure are out of sync.")
         t0 = time.perf_counter()
+        tokens = TokenUsage()
         try:
             # In a worker thread: the call takes seconds and must not stall other requests.
-            verdict = await run_in_threadpool(gem().check_frame, data, _reference(proc, step.id), proc, step)
+            verdict = await run_in_threadpool(
+                gem().check_frame, data, _reference(proc, step.id), proc, step, usage=tokens
+            )
         except HTTPException:
             raise
         except Exception as e:
@@ -354,9 +366,11 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
         if S.needs_alert_frame(session, step.id, verdict, settings):
             frame_name = store.save_session_frame(session_id, f"dev-{S.new_id()}.jpg", data)
 
-        _, out = store.update_session(
-            session_id, lambda s: S.apply_check(s, proc, step.id, verdict, settings, latency, frame_name)
-        )
+        def apply(s):
+            s.tokens_checker.add_usage(tokens)
+            return S.apply_check(s, proc, step.id, verdict, settings, latency, frame_name)
+
+        updated, out = store.update_session(session_id, apply)
         return {
             "step_id": out.step_id,
             "stale": out.stale,
@@ -366,6 +380,7 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
             "alert_message": out.alert_message,
             "resolved_message": out.resolved_message,
             "looks_complete_message": out.looks_complete_message,
+            "tokens": S.token_summary(updated),
         }
 
     @app.post("/api/sessions/{session_id}/steps/{step_id}/complete")
@@ -379,6 +394,7 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
         proc = get_proc(session.procedure_id)
         data = _jpeg(await frame.read()) if frame is not None else None
         verdict = None
+        tokens = TokenUsage()
         cur = session.current
         if data is not None and cur is not None and cur.step_id == step_id and proc.step(step_id):
             # The checker said "looks right" moments ago: accept on that instead of asking again.
@@ -386,14 +402,16 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
             if verdict is None:
                 try:
                     verdict = await run_in_threadpool(
-                        gem().check_frame, data, _reference(proc, step_id), proc, proc.step(step_id)
+                        gem().check_frame, data, _reference(proc, step_id), proc, proc.step(step_id), usage=tokens
                     )
                 except Exception:
                     log.exception("check during completion failed")
         evidence = store.save_session_frame(session_id, f"done-{safe_id(step_id)}.jpg", data) if data else None
-        updated, out = store.update_session(
-            session_id, lambda s: S.complete_step(s, proc, step_id, verdict, settings, evidence, note)
-        )
+        def apply(s):
+            s.tokens_checker.add_usage(tokens)
+            return S.complete_step(s, proc, step_id, verdict, settings, evidence, note)
+
+        updated, out = store.update_session(session_id, apply)
         return {
             "accepted": out.accepted,
             "reason": out.reason,
@@ -430,6 +448,12 @@ def create_app(settings: Settings | None = None, gemini=None) -> FastAPI:
             session_id, lambda s: S.add_coach_deviation(s, step_id, description, severity, name)
         )
         return dev.model_dump()
+
+    @app.post("/api/sessions/{session_id}/usage")
+    def add_usage(session_id: str, body: UsageIn):
+        get_sess(session_id)
+        updated, _ = store.update_session(session_id, lambda s: s.tokens_coach.add(body.input, body.output))
+        return S.token_summary(updated)
 
     @app.post("/api/sessions/{session_id}/events", status_code=204)
     def add_event(session_id: str, body: EventIn):

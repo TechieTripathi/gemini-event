@@ -335,6 +335,15 @@ def finish(session: Session, now: float | None = None) -> None:
 # ---------------------------------------------------------------------------
 
 
+def token_summary(session: Session) -> dict:
+    coach, checker = session.tokens_coach, session.tokens_checker
+    return {
+        "coach": {"input": coach.input, "output": coach.output, "total": coach.total, "turns": coach.calls},
+        "checker": {"input": checker.input, "output": checker.output, "total": checker.total, "calls": checker.calls},
+        "total": coach.total + checker.total,
+    }
+
+
 def summary(session: Session) -> dict:
     end = time.time() if session.ended_at is None else session.ended_at
     finished = [p for p in session.steps if p.status in ("done", "done_with_correction")]
@@ -359,5 +368,6 @@ def summary(session: Session) -> dict:
         "slowest_steps": [k for k, _ in slowest],
         "checks": session.checks,
         "check_latency_ms_median": round(statistics.median(lat)) if lat else None,
+        "tokens": token_summary(session),
         "completed": session.all_done,
     }

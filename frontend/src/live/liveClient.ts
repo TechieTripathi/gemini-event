@@ -25,6 +25,8 @@ export interface LiveHandlers {
   onOutputTranscript(text: string): void;
   onToolCall(calls: FunctionCall[]): void;
   onToolCallCancellation(ids: string[]): void;
+  /** Tokens one model turn used, from Gemini's usageMetadata. */
+  onUsage(input: number, output: number): void;
 }
 
 const MAX_RETRIES = 6;
@@ -37,6 +39,8 @@ export class LiveClient {
   private retries = 0;
   private queue: string[] = [];
   private reconnectTimer: number | null = null;
+  // The latest usageMetadata of the current turn; reported once when the turn ends.
+  private turnUsage: { input: number; output: number } | null = null;
 
   constructor(
     private getToken: (handle: string | null) => Promise<LiveToken>,
@@ -151,7 +155,23 @@ export class LiveClient {
     };
   }
 
+  private flushUsage() {
+    if (!this.turnUsage) return;
+    const u = this.turnUsage;
+    this.turnUsage = null;
+    this.h.onUsage(u.input, u.output);
+  }
+
   private dispatch(msg: any) {
+    const um = msg.usageMetadata;
+    if (um) {
+      // Each turn reports its whole prompt (the conversation so far), and that is what is billed,
+      // so the session total is the sum of every turn's last report.
+      this.turnUsage = {
+        input: um.promptTokenCount ?? 0,
+        output: (um.responseTokenCount ?? um.candidatesTokenCount ?? 0) + (um.thoughtsTokenCount ?? 0),
+      };
+    }
     const sc = msg.serverContent;
     if (sc) {
       for (const part of sc.modelTurn?.parts ?? []) {
@@ -159,10 +179,17 @@ export class LiveClient {
       }
       if (sc.inputTranscription?.text) this.h.onInputTranscript(sc.inputTranscription.text);
       if (sc.outputTranscription?.text) this.h.onOutputTranscript(sc.outputTranscription.text);
-      if (sc.interrupted) this.h.onInterrupted();
-      if (sc.turnComplete) this.h.onTurnComplete();
+      if (sc.interrupted) {
+        this.flushUsage();
+        this.h.onInterrupted();
+      }
+      if (sc.turnComplete) {
+        this.flushUsage();
+        this.h.onTurnComplete();
+      }
     }
     if (msg.toolCall?.functionCalls?.length) {
+      this.flushUsage();
       this.h.onToolCall(
         msg.toolCall.functionCalls.map((c: any) => ({ id: c.id, name: c.name, args: c.args ?? {} })),
       );
@@ -179,6 +206,7 @@ export class LiveClient {
 
   private retire(ws: WebSocket | null) {
     if (!ws) return;
+    this.flushUsage(); // don't lose a turn cut short by a reconnect or the end of the session
     ws.onmessage = ws.onclose = ws.onerror = null;
     try {
       ws.close();

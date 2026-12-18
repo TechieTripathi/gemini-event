@@ -11,7 +11,7 @@ from google.genai import errors, types
 
 from . import prompts
 from .config import Settings
-from .schemas import ExtractedProcedure, Procedure, Session, Step, Verdict
+from .schemas import ExtractedProcedure, Procedure, Session, Step, TokenUsage, Verdict
 
 LIVE_WS_URL = (
     "wss://generativelanguage.googleapis.com/ws/"
@@ -36,6 +36,17 @@ def guard_verdict(verdict: Verdict) -> Verdict:
         verdict.suggested_fix = ""
         verdict.reason = verdict.live_description or "The work area is not in view."
     return verdict
+
+
+def _count_usage(resp, usage: TokenUsage | None) -> None:
+    """Add the tokens Gemini reports for this response; output includes thinking."""
+    meta = getattr(resp, "usage_metadata", None)
+    if usage is None or meta is None:
+        return
+    usage.add(
+        meta.prompt_token_count or 0,
+        (meta.candidates_token_count or 0) + (meta.thoughts_token_count or 0),
+    )
 
 
 class GeminiService:
@@ -67,7 +78,9 @@ class GeminiService:
 
     # -- Capture ------------------------------------------------------------
 
-    def extract_procedure(self, video: Path, timeout_s: float = 600) -> ExtractedProcedure:
+    def extract_procedure(
+        self, video: Path, timeout_s: float = 600, usage: TokenUsage | None = None
+    ) -> ExtractedProcedure:
         uploaded = self.client.files.upload(file=str(video))
         try:
             deadline = time.monotonic() + timeout_s
@@ -93,6 +106,7 @@ class GeminiService:
                     response_schema=ExtractedProcedure,
                 ),
             )
+            _count_usage(resp, usage)
             parsed = resp.parsed
             if isinstance(parsed, ExtractedProcedure):
                 return parsed
@@ -108,7 +122,12 @@ class GeminiService:
     # -- Checker ------------------------------------------------------------
 
     def check_frame(
-        self, live_jpeg: bytes, reference_jpeg: bytes | None, procedure: Procedure, step: Step
+        self,
+        live_jpeg: bytes,
+        reference_jpeg: bytes | None,
+        procedure: Procedure,
+        step: Step,
+        usage: TokenUsage | None = None,
     ) -> Verdict:
         # Label each image in the request itself; relying on "image 1 / image 2" order made the
         # model describe the expert's picture as if it were the live camera.
@@ -134,6 +153,7 @@ class GeminiService:
                 thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL),
             ),
         )
+        _count_usage(resp, usage)
         parsed = resp.parsed
         if isinstance(parsed, Verdict):
             verdict = parsed

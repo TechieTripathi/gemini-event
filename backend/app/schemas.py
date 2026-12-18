@@ -55,6 +55,26 @@ class Step(ExtractedStep):
 ProcedureStatus = Literal["processing", "ready", "error"]
 
 
+class TokenUsage(BaseModel):
+    """Gemini tokens used, as Gemini reports them. Output includes thinking tokens."""
+
+    input: int = 0
+    output: int = 0
+    calls: int = 0
+
+    @property
+    def total(self) -> int:
+        return self.input + self.output
+
+    def add(self, input: int, output: int, calls: int = 1) -> None:
+        self.input += max(0, int(input))
+        self.output += max(0, int(output))
+        self.calls += calls
+
+    def add_usage(self, other: "TokenUsage") -> None:
+        self.add(other.input, other.output, other.calls)
+
+
 class Procedure(BaseModel):
     id: str
     title: str
@@ -66,6 +86,8 @@ class Procedure(BaseModel):
     error: str | None = None
     source: Literal["video", "manual"] = "manual"
     video_file: str | None = None
+    # Tokens Gemini used to turn the expert video into steps.
+    tokens_capture: TokenUsage | None = None
     created_at: float
     updated_at: float
 
@@ -177,6 +199,9 @@ class Session(BaseModel):
     streak_step: str | None = None
     streak_count: int = 0
     last_alert_at: float | None = None
+    # Gemini tokens: the live coach (reported by the browser) and the visual checker.
+    tokens_coach: TokenUsage = Field(default_factory=TokenUsage)
+    tokens_checker: TokenUsage = Field(default_factory=TokenUsage)
     # The latest checker verdict, so a step can complete without a second call.
     last_verdict: Verdict | None = None
     last_verdict_step: str | None = None

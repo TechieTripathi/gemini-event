@@ -1,6 +1,6 @@
 import { api, urls } from "../api";
 import type { CommonMistake, Procedure, Step } from "../types";
-import { clear, errorText, h, toJpeg, toast } from "../ui";
+import { clear, errorText, fmtTokens, h, toJpeg, toast } from "../ui";
 
 type DraftStep = Omit<Step, "id" | "has_frame"> & { id: string | null; has_frame: boolean };
 
@@ -348,6 +348,16 @@ export function editorPage(root: HTMLElement, procedureId: string) {
         { class: "muted small" },
         "Check each step before coaching: the coach and the checker follow exactly what is written here. Mark steps as critical when a mistake causes a defect or hazard: those can't be skipped and need the camera to confirm them.",
       ),
+      p.tokens_capture
+        ? h(
+            "p",
+            {
+              class: "muted small",
+              title: `${p.tokens_capture.input.toLocaleString()} in, ${p.tokens_capture.output.toLocaleString()} out (output includes thinking)`,
+            },
+            `Gemini used ${fmtTokens(p.tokens_capture.input + p.tokens_capture.output)} tokens to turn the video into these steps.`,
+          )
+        : null,
       h(
         "div",
         { class: p.video_file ? "editor-grid" : "" },

@@ -137,7 +137,7 @@ def test_session_needs_ready_procedure(client):
 def test_video_with_no_steps_reports_error(client, fake, tmp_path):
     from app.schemas import ExtractedProcedure
 
-    fake.extract_procedure = lambda video: ExtractedProcedure(
+    fake.extract_procedure = lambda video, usage=None: ExtractedProcedure(
         title="No assembly task detected", station="Only coloured screens", tools=[], parts=[], steps=[]
     )
     video = make_video(tmp_path / "blank.mp4")
@@ -183,3 +183,23 @@ def test_slow_check_does_not_block_other_requests(settings, fake, jpeg):
         assert c.get(f"/api/sessions/{sid}").status_code == 200
         assert time.perf_counter() - t0 < 1.0
         t.join()
+
+
+def test_tokens_counted_for_capture_checker_and_coach(client, fake, jpeg, tmp_path):
+    with open(make_video(tmp_path / "t.mp4"), "rb") as fh:
+        pid = client.post("/api/procedures", files={"video": ("t.mp4", fh, "video/mp4")}).json()["id"]
+    p = wait_ready(client, pid)
+    assert p["tokens_capture"] == {"input": 5000, "output": 800, "calls": 1}
+
+    sid = client.post("/api/sessions", json={"procedure_id": pid}).json()["id"]
+    r = client.post(f"/api/sessions/{sid}/check", files={"frame": ("f.jpg", jpeg, "image/jpeg")}).json()
+    assert r["tokens"]["checker"] == {"input": 1000, "output": 50, "total": 1050, "calls": 1}
+
+    t = client.post(f"/api/sessions/{sid}/usage", json={"input": 300, "output": 40}).json()
+    t = client.post(f"/api/sessions/{sid}/usage", json={"input": 400, "output": 60}).json()
+    assert t["coach"] == {"input": 700, "output": 100, "total": 800, "turns": 2}
+    assert t["total"] == 1850
+    assert client.post(f"/api/sessions/{sid}/usage", json={"input": -1, "output": 0}).status_code == 422
+
+    done = client.post(f"/api/sessions/{sid}/finish").json()
+    assert done["summary"]["tokens"]["total"] == 1850

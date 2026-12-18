@@ -99,6 +99,7 @@ def apply_check(
     session.checks += 1
     session.check_latency_ms.append(round(latency_ms, 1))
     session.check_latency_ms = session.check_latency_ms[-500:]
+    session.last_verdict, session.last_verdict_step, session.last_verdict_at = verdict, step_id, now
     step = procedure.step(step_id)
     out = CheckOutcome(step_id=step_id)
     if step is None:
@@ -111,7 +112,7 @@ def apply_check(
         else:
             session.streak_step, session.streak_count = step_id, 1
         cooled_down = session.last_alert_at is None or now - session.last_alert_at >= settings.alert_cooldown_s
-        if session.streak_count >= settings.deviation_consecutive and cooled_down:
+        if _alert_due(session.streak_count, verdict, settings) and cooled_down:
             session.last_alert_at = now
             session.streak_count = 0
             existing = open_deviations(session, step_id)
@@ -160,7 +161,28 @@ def needs_alert_frame(session: Session, step_id: str, verdict: Verdict, settings
     if verdict.status != "deviation" or verdict.confidence < settings.deviation_confidence:
         return False
     streak = session.streak_count + 1 if session.streak_step == step_id else 1
-    return streak >= settings.deviation_consecutive
+    return _alert_due(streak, verdict, settings)
+
+
+def _alert_due(streak: int, verdict: Verdict, settings: Settings) -> bool:
+    """N confident deviations in a row, or one very confident deviation, call for an alert."""
+    return streak >= settings.deviation_consecutive or verdict.confidence >= settings.deviation_instant_confidence
+
+
+def recent_verdict(session: Session, step_id: str, settings: Settings, now: float | None = None) -> Verdict | None:
+    """The latest checker verdict, if it is recent, for this step, and says the step is done."""
+    now = time.time() if now is None else now
+    v = session.last_verdict
+    if (
+        v is None
+        or session.last_verdict_step != step_id
+        or session.last_verdict_at is None
+        or now - session.last_verdict_at > settings.verdict_reuse_s
+    ):
+        return None
+    if v.status == "matches_expected" and v.confidence >= settings.complete_confidence:
+        return v
+    return None
 
 
 # ---------------------------------------------------------------------------

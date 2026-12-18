@@ -93,10 +93,10 @@ def test_full_session_flow(client, fake, jpeg):
     client.post(f"/api/sessions/{sid}/live-token", json={"resume_handle": "h1"})
     assert fake.token_calls[-1]["session_resumption"] == {"handle": "h1"}
 
-    # Two confident deviations in a row -> one alert with an evidence frame.
+    # Two fairly sure deviations in a row -> one alert with an evidence frame.
     fake.verdicts = [
-        Verdict(status="deviation", confidence=0.9, reason="Earth block in the middle", suggested_fix="Move it right"),
-        Verdict(status="deviation", confidence=0.9, reason="Earth block in the middle", suggested_fix="Move it right"),
+        Verdict(status="deviation", confidence=0.8, reason="Earth block in the middle", suggested_fix="Move it right"),
+        Verdict(status="deviation", confidence=0.8, reason="Earth block in the middle", suggested_fix="Move it right"),
     ]
     f = {"frame": ("f.jpg", jpeg, "image/jpeg")}
     r1 = client.post(f"/api/sessions/{sid}/check", files=f).json()
@@ -145,3 +145,41 @@ def test_video_with_no_steps_reports_error(client, fake, tmp_path):
         pid = client.post("/api/procedures", files={"video": ("b.mp4", fh, "video/mp4")}).json()["id"]
     p = wait_ready(client, pid)
     assert p["status"] == "error" and "no steps" in p["error"]
+
+
+def test_complete_reuses_fresh_match_without_new_check(client, fake, jpeg):
+    pid = client.post("/api/procedures/demo").json()["id"]
+    sid = client.post("/api/sessions", json={"procedure_id": pid}).json()["id"]
+    fake.verdicts = [Verdict(status="matches_expected", confidence=0.95, reason="Looks right", suggested_fix="")]
+    client.post(f"/api/sessions/{sid}/check", files={"frame": ("f.jpg", jpeg, "image/jpeg")})
+    calls = fake.check_calls
+    c = client.post(f"/api/sessions/{sid}/steps/s1/complete", files={"frame": ("f.jpg", jpeg, "image/jpeg")}).json()
+    assert c["accepted"] and c["next_step_id"] == "s2"
+    assert fake.check_calls == calls
+
+
+def test_slow_check_does_not_block_other_requests(settings, fake, jpeg):
+    import threading
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    real = fake.check_frame
+
+    def slow(*a):
+        time.sleep(2)
+        return real(*a)
+
+    with TestClient(create_app(settings, gemini=fake)) as c:  # one event loop for all requests
+        pid = c.post("/api/procedures/demo").json()["id"]
+        sid = c.post("/api/sessions", json={"procedure_id": pid}).json()["id"]
+        fake.check_frame = slow
+        t = threading.Thread(target=lambda: c.post(f"/api/sessions/{sid}/check", files={"frame": ("f.jpg", jpeg, "image/jpeg")}))
+        t.start()
+        time.sleep(0.3)
+        t0 = time.perf_counter()
+        assert c.get(f"/api/sessions/{sid}").status_code == 200
+        assert time.perf_counter() - t0 < 1.0
+        t.join()

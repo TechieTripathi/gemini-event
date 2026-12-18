@@ -3,7 +3,10 @@ from app.config import Settings
 from app.demo import TERMINAL_BLOCK
 from app.schemas import Procedure, Step, Verdict
 
-SETTINGS = Settings(api_key="x", deviation_confidence=0.7, deviation_consecutive=2, alert_cooldown_s=15)
+SETTINGS = Settings(
+    api_key="x", deviation_confidence=0.7, deviation_consecutive=2, deviation_instant_confidence=0.95,
+    alert_cooldown_s=15, complete_confidence=0.8, verdict_reuse_s=4,
+)
 
 
 def proc() -> Procedure:
@@ -161,3 +164,28 @@ def test_coach_deviation_counts():
     s = S.start_session(proc(), now=0)
     d = S.add_coach_deviation(s, "s1", "Block tilted", "bogus", None)
     assert d.source == "coach" and d.severity == "medium" and s.steps[0].deviation_count == 1
+
+
+def test_very_sure_deviation_alerts_at_once():
+    p, s = proc(), S.start_session(proc(), now=0)
+    assert S.needs_alert_frame(s, "s1", V("deviation", 0.97), SETTINGS)
+    out = S.apply_check(s, p, "s1", V("deviation", 0.97), SETTINGS, 1, "f.jpg", now=1)
+    assert out.alert
+
+
+def test_less_sure_deviation_still_needs_two():
+    p, s = proc(), S.start_session(proc(), now=0)
+    assert not S.apply_check(s, p, "s1", V("deviation", 0.75), SETTINGS, 1, None, now=1).alert
+    assert S.apply_check(s, p, "s1", V("deviation", 0.75), SETTINGS, 1, None, now=2).alert
+
+
+def test_recent_verdict_reused_only_when_fresh_same_step_and_sure():
+    p, s = proc(), S.start_session(proc(), now=0)
+    S.apply_check(s, p, "s1", V("matches_expected", 0.9), SETTINGS, 1, None, now=10)
+    assert S.recent_verdict(s, "s1", SETTINGS, now=12).status == "matches_expected"
+    assert S.recent_verdict(s, "s1", SETTINGS, now=15) is None  # too old
+    assert S.recent_verdict(s, "s2", SETTINGS, now=12) is None  # another step
+    S.apply_check(s, p, "s1", V("matches_expected", 0.6), SETTINGS, 1, None, now=20)
+    assert S.recent_verdict(s, "s1", SETTINGS, now=21) is None  # not sure enough
+    S.apply_check(s, p, "s1", V("in_progress", 0.9), SETTINGS, 1, None, now=30)
+    assert S.recent_verdict(s, "s1", SETTINGS, now=31) is None  # not a match

@@ -1,0 +1,121 @@
+{
+  "id": "13c27a82394f",
+  "title": "LED circuit on a breadboard",
+  "station": "electronic circuit prototyping",
+  "tools": [],
+  "parts": [
+    {
+      "name": "Breadboard",
+      "identifying_features": "White rectangular solderless breadboard with grid holes and red/blue power rails."
+    },
+    {
+      "name": "Red LED",
+      "identifying_features": "Red translucent bulb with two metallic wire leads (anode long, cathode short)."
+    },
+    {
+      "name": "Resistor",
+      "identifying_features": "Small beige cylindrical component with color code bands and axial wire leads."
+    },
+    {
+      "name": "9V Battery",
+      "identifying_features": "Rectangular black block labeled 9V with attached red positive and black negative wires."
+    }
+  ],
+  "steps": [
+    {
+      "title": "Insert LED into Breadboard",
+      "instruction": "Place the red LED into the breadboard terminal holes. Ensure the longer lead (anode) and shorter lead (cathode) are placed in separate rows.",
+      "expected_end_state": "Red LED stands upright on the breadboard with its leads inserted into two distinct terminal rows.",
+      "visual_checks": [
+        "Red LED body upright above breadboard surface",
+        "Leads inserted into separate row pins"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Reversed LED polarity",
+          "how_it_looks": "Anode and cathode legs swapped relative to power direction.",
+          "fix": "Rotate the LED 180 degrees so the longer leg connects toward the positive side."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:01",
+      "end_ts": "00:05",
+      "key_frame_ts": "00:05",
+      "id": "s1",
+      "has_frame": true
+    },
+    {
+      "title": "Insert Resistor into Breadboard",
+      "instruction": "Insert the resistor into the breadboard. Align one leg with the LED cathode row and the other leg with an adjacent row.",
+      "expected_end_state": "Resistor mounted horizontally spanning across two separate breadboard rows.",
+      "visual_checks": [
+        "Resistor body positioned horizontally over breadboard grid",
+        "Left resistor lead shares a row with the LED cathode"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Both resistor legs in same row",
+          "how_it_looks": "Resistor ends inserted into the same row column, shorting the resistor.",
+          "fix": "Move one leg of the resistor to a different row column."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:06",
+      "end_ts": "00:10",
+      "key_frame_ts": "00:10",
+      "id": "s2",
+      "has_frame": true
+    },
+    {
+      "title": "Connect 9V Battery to Rails",
+      "instruction": "Connect the red wire from the battery to the positive red bus line and the black wire to the negative blue bus line.",
+      "expected_end_state": "Red battery lead connected to positive power strip and black lead connected to ground power strip.",
+      "visual_checks": [
+        "Red wire pin inserted into bottom red positive line",
+        "Black wire pin inserted into bottom blue negative line"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Reversed power polarity",
+          "how_it_looks": "Red wire inserted into blue line and black wire into red line.",
+          "fix": "Swap battery wire connection pins so red goes to (+) line and black to (-) line."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:12",
+      "end_ts": "00:20",
+      "key_frame_ts": "00:20",
+      "id": "s3",
+      "has_frame": true
+    },
+    {
+      "title": "Connect Jumper Wires",
+      "instruction": "Insert jumper wires from the power rails to the LED anode and resistor terminal. Observe the LED light up upon connection.",
+      "expected_end_state": "Jumper wires complete the electrical loop and the red LED is illuminated.",
+      "visual_checks": [
+        "Wire connected from positive rail to LED anode row",
+        "Wire connected from negative rail to resistor terminal row",
+        "Red LED illuminated"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Misaligned jumper wire pin",
+          "how_it_looks": "Jumper wire inserted into an empty breadboard row, LED remains dark.",
+          "fix": "Re-insert the jumper pin into the exact row row matching the component terminal."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:21",
+      "end_ts": "00:32",
+      "key_frame_ts": "00:32",
+      "id": "s4",
+      "has_frame": true
+    }
+  ],
+  "status": "ready",
+  "error": null,
+  "source": "video",
+  "video_file": "expert.mp4",
+  "created_at": 1796921288.5204136,
+  "updated_at": 1796921334.514611
+}

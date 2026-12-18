@@ -1,0 +1,161 @@
+{
+  "id": "9534b75b6792",
+  "title": "Crimping wire ferrules",
+  "station": "Wire Ferrule Assembly Workstation",
+  "tools": [
+    "Automatic wire stripper with blue handles",
+    "Ferrule ratchet crimping tool with red handles",
+    "Flush cutters with red handles",
+    "Red compartment storage organizer tray"
+  ],
+  "parts": [
+    {
+      "name": "12 AWG stranded wire",
+      "identifying_features": "Flexible electrical wire with black and red insulation jacket"
+    },
+    {
+      "name": "12 AWG wire ferrule",
+      "identifying_features": "Metal barrel connector with a grey plastic insulation collar"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Strip Wire Insulation",
+      "instruction": "Insert wire end into wire stripper and strip insulation. Ensure stripped copper length matches ferrule metal barrel length.",
+      "expected_end_state": "Exposed bare copper wire strands visible at wire tip, clear of insulation.",
+      "visual_checks": [
+        "Stripped copper length matches metal ferrule barrel length",
+        "Insulation cut is clean without frayed jacket edges"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Stripping too little insulation",
+          "how_it_looks": "Exposed copper segment is visibly shorter than the ferrule metal barrel.",
+          "fix": "Strip an additional short length of insulation to match metal barrel length."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:20",
+      "end_ts": "00:37",
+      "key_frame_ts": "00:37",
+      "id": "s1",
+      "has_frame": true
+    },
+    {
+      "title": "Twist Wire Strands",
+      "instruction": "Twist exposed copper strands tightly together using your fingers. This keeps all strands bundle neatly for insertion.",
+      "expected_end_state": "Single tightly bound copper strand bundle without loose protruding wires.",
+      "visual_checks": [
+        "Strands form a uniform spiral twist",
+        "No individual stray copper wires spreading outward"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Untwisted or loose strands",
+          "how_it_looks": "Copper strands flare outward in multiple directions.",
+          "fix": "Twist wire tip between thumb and forefinger until strands form a tight bundle."
+        }
+      ],
+      "critical": false,
+      "start_ts": "00:38",
+      "end_ts": "00:43",
+      "key_frame_ts": "00:41",
+      "id": "s2",
+      "has_frame": true
+    },
+    {
+      "title": "Select Matching Ferrule",
+      "instruction": "Locate the bin corresponding to wire size 12 AWG. Retrieve a matching grey collar ferrule.",
+      "expected_end_state": "Correctly sized ferrule retrieved from labelled organizer bin.",
+      "visual_checks": [
+        "Ferrule size label matches wire gauge (12 AWG / 4.00)",
+        "Grey plastic sleeve color matches specification"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Selecting wrong ferrule size",
+          "how_it_looks": "Ferrule barrel is visibly loose or too small to fit wire gauge.",
+          "fix": "Return ferrule to bin and select ferrule marked for 12 AWG."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:44",
+      "end_ts": "01:01",
+      "key_frame_ts": "00:56",
+      "id": "s3",
+      "has_frame": true
+    },
+    {
+      "title": "Insert Wire into Ferrule",
+      "instruction": "Slide ferrule onto exposed copper end until wire insulation butts firmly inside plastic collar. All copper strands must enter metal barrel.",
+      "expected_end_state": "Plastic ferrule collar fully seated against wire insulation jacket.",
+      "visual_checks": [
+        "No stray copper strands visible outside grey collar",
+        "Copper strands reach or slightly extend past metal tip"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Stray strand outside collar",
+          "how_it_looks": "Single copper wire bent backward along outside of grey collar.",
+          "fix": "Remove ferrule, re-twist copper bundle, and re-insert carefully into collar."
+        }
+      ],
+      "critical": true,
+      "start_ts": "01:01",
+      "end_ts": "01:16",
+      "key_frame_ts": "01:15",
+      "id": "s4",
+      "has_frame": true
+    },
+    {
+      "title": "Crimp Ferrule to Wire",
+      "instruction": "Position ferrule barrel into matching slot number 4 on crimping tool. Fully compress handles until ratchet mechanism releases.",
+      "expected_end_state": "Metal ferrule barrel crimped into a tight square profile around wire.",
+      "visual_checks": [
+        "Ferrule barrel exhibits square indentation pattern",
+        "Ferrule cannot be pulled off wire by hand"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Incomplete crimp compression",
+          "how_it_looks": "Ferrule remains round or loose on wire.",
+          "fix": "Squeeze crimper handles completely until tool automatically releases."
+        }
+      ],
+      "critical": true,
+      "start_ts": "01:16",
+      "end_ts": "01:59",
+      "key_frame_ts": "01:59",
+      "id": "s5",
+      "has_frame": true
+    },
+    {
+      "title": "Trim Excess Copper Tip",
+      "instruction": "Inspect ferrule tip for protruding copper wires. Cut excess copper flush with end of metal barrel using flush cutters.",
+      "expected_end_state": "Front metal barrel tip is flush with no protruding copper strands.",
+      "visual_checks": [
+        "Copper strands end evenly at tip of metal barrel",
+        "No copper wire extends beyond front rim"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Leaving exposed protruding copper",
+          "how_it_looks": "Bare wire strands extending past front end of ferrule sleeve.",
+          "fix": "Use flush cutters directly against metal rim to trim excess wire."
+        }
+      ],
+      "critical": false,
+      "start_ts": "02:24",
+      "end_ts": "02:34",
+      "key_frame_ts": "02:33",
+      "id": "s6",
+      "has_frame": true
+    }
+  ],
+  "status": "ready",
+  "error": null,
+  "source": "video",
+  "video_file": "expert.mp4",
+  "created_at": 1796921346.879621,
+  "updated_at": 1796921546.0688674
+}

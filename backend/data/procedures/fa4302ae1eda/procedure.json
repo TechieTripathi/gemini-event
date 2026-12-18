@@ -1,0 +1,251 @@
+{
+  "id": "fa4302ae1eda",
+  "title": "Changing a bicycle inner tube",
+  "station": "Bicycle maintenance station",
+  "tools": [
+    "Plastic tire levers",
+    "Bicycle floor pump with pressure gauge",
+    "Nitrile gloves"
+  ],
+  "parts": [
+    {
+      "name": "Replacement inner tube",
+      "identifying_features": "Black rubber toroidal tube with Presta valve and metal valve lock nut"
+    },
+    {
+      "name": "Bicycle wheel assembly",
+      "identifying_features": "Aluminum rim with spokes, rear cassette gears, and black tire"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Shift chain to smallest cog",
+      "instruction": "Shift your bicycle gears so the chain moves to the smallest rear sprocket. This creates slack in the chain for easier wheel removal.",
+      "expected_end_state": "Chain is seated on the outermost, smallest gear of the rear cassette.",
+      "visual_checks": [
+        "Chain aligned with smallest rear sprocket",
+        "Rear derailleur extended backwards"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Leaving chain on larger sprocket",
+          "how_it_looks": "Chain sits on inner large cogs, keeping derailleur tension high.",
+          "fix": "Pedal manually and operate shifter until chain drops to the smallest outer cog."
+        }
+      ],
+      "critical": false,
+      "start_ts": "00:16",
+      "end_ts": "00:23",
+      "key_frame_ts": "00:21",
+      "id": "s1",
+      "has_frame": true
+    },
+    {
+      "title": "Release rear brake mechanism",
+      "instruction": "Open the quick-release lever on the rear brake caliper. This widens the brake pads so the tire can pass through easily.",
+      "expected_end_state": "Brake caliper arms are visibly separated away from the rim.",
+      "visual_checks": [
+        "Brake quick-release lever flipped upward/open",
+        "Clear gap visible between brake pads and rim sidewall"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Forgetting to unlatch brake quick release",
+          "how_it_looks": "Brake pads stay tight against rim, preventing tire from pulling out.",
+          "fix": "Flip the small release lever on top of the brake caliper to open position."
+        }
+      ],
+      "critical": false,
+      "start_ts": "00:23",
+      "end_ts": "00:28",
+      "key_frame_ts": "00:27",
+      "id": "s2",
+      "has_frame": true
+    },
+    {
+      "title": "Remove rear wheel from frame",
+      "instruction": "Unscrew the quick-release skewer nut, pull back the rear derailleur body, and lift the wheel out of the dropouts.",
+      "expected_end_state": "Rear wheel is completely separated from the bicycle frame and chain.",
+      "visual_checks": [
+        "Skewer lever in open position",
+        "Wheel detached from rear dropouts",
+        "Chain cleared from cassette"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Snagging chain on cassette",
+          "how_it_looks": "Chain gets jammed between wheel axle and frame dropouts.",
+          "fix": "Push the rear derailleur cage back manually while pulling the wheel upward."
+        }
+      ],
+      "critical": false,
+      "start_ts": "00:28",
+      "end_ts": "00:46",
+      "key_frame_ts": "00:45",
+      "id": "s3",
+      "has_frame": true
+    },
+    {
+      "title": "Unseat tire bead using levers",
+      "instruction": "Insert one tire lever under the tire bead and hook it to a spoke. Insert a second lever nearby and slide it along the rim to pop one side of the tire off.",
+      "expected_end_state": "One full side of the tire bead hangs loosely outside the aluminum rim edge.",
+      "visual_checks": [
+        "First tire lever hooked onto round spoke",
+        "Tire bead separated from rim channel around circumference"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Pinching inner tube with lever",
+          "how_it_looks": "Plastic lever tip digs deep under tube instead of gripping tire bead edge.",
+          "fix": "Push tire bead inward first to slide lever tip strictly under the bead lip."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:46",
+      "end_ts": "01:10",
+      "key_frame_ts": "01:09",
+      "id": "s4",
+      "has_frame": true
+    },
+    {
+      "title": "Remove damaged inner tube",
+      "instruction": "Unscrew the valve lock nut from the valve stem. Push the valve stem out through the rim hole and pull the tube out from inside the tire.",
+      "expected_end_state": "Deflated old inner tube is completely removed from wheel assembly.",
+      "visual_checks": [
+        "Rim valve hole empty",
+        "Inner tube separate from wheel rim and tire"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Pulling tube while valve nut is attached",
+          "how_it_looks": "Valve stem sticks in rim hole while tube stretches out.",
+          "fix": "Unscrew small knurled metal nut from valve stem before pulling tube out."
+        }
+      ],
+      "critical": false,
+      "start_ts": "01:11",
+      "end_ts": "01:25",
+      "key_frame_ts": "01:24",
+      "id": "s5",
+      "has_frame": true
+    },
+    {
+      "title": "Inspect inside of tire",
+      "instruction": "Carefully sweep your gloved fingers along the entire inner surface of the tire casing. Locate and remove any glass, thorns, or wire debris.",
+      "expected_end_state": "Inside of tire casing is smooth and free of sharp foreign objects.",
+      "visual_checks": [
+        "Operator wearing protective nitrile glove",
+        "Hand sliding along inside perimeter of tire casing"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Skipping internal inspection",
+          "how_it_looks": "New inner tube installed directly into uninspected tire.",
+          "fix": "Always feel inside tire casing to ensure sharp objects won't puncture new tube."
+        }
+      ],
+      "critical": true,
+      "start_ts": "01:25",
+      "end_ts": "01:31",
+      "key_frame_ts": "01:30",
+      "id": "s6",
+      "has_frame": true
+    },
+    {
+      "title": "Install slightly inflated inner tube",
+      "instruction": "Push the new tube's valve stem through the rim hole. Tuck the slightly pre-inflated inner tube inside the tire casing along the entire rim.",
+      "expected_end_state": "New inner tube sits neatly tucked inside tire casing without hanging folds.",
+      "visual_checks": [
+        "Valve stem protruding straight through rim valve hole",
+        "Inner tube fully contained under open tire bead"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Inserting completely flat tube",
+          "how_it_looks": "Flat tube twists and sags outside rim lip.",
+          "fix": "Give tube 1-2 pumps of air to round it out before inserting."
+        }
+      ],
+      "critical": true,
+      "start_ts": "01:32",
+      "end_ts": "02:11",
+      "key_frame_ts": "02:08",
+      "id": "s7",
+      "has_frame": true
+    },
+    {
+      "title": "Mount tire bead onto rim",
+      "instruction": "Work the loose tire bead back over the rim flange using your thumbs, starting opposite the valve and ending at the valve stem.",
+      "expected_end_state": "Both tire beads are seated completely inside the rim channel.",
+      "visual_checks": [
+        "No rubber inner tube visible pinching under tire bead",
+        "Tire bead flush inside metal rim flange all around"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Pinching inner tube under bead",
+          "how_it_looks": "Black tube rubber sticks out underneath tire bead lip.",
+          "fix": "Push tire bead inward to ensure tube rests entirely above rim hook before snapping bead on."
+        }
+      ],
+      "critical": true,
+      "start_ts": "02:12",
+      "end_ts": "02:33",
+      "key_frame_ts": "02:33",
+      "id": "s8",
+      "has_frame": true
+    },
+    {
+      "title": "Inflate tire to recommended pressure",
+      "instruction": "Pump air up to 1 bar, check that the bead line is even all around, then inflate to the rated pressure listed on the tire sidewall.",
+      "expected_end_state": "Tire is fully inflated and pressure gauge indicates specified operating PSI.",
+      "visual_checks": [
+        "Pump head clamped securely to Presta valve",
+        "Pressure gauge needle resting between min/max markings",
+        "Tire sidewall firm to touch"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Overinflating past maximum pressure",
+          "how_it_looks": "Gauge needle reads above max PSI mark printed on tire sidewall.",
+          "fix": "Release air using valve tip until pressure matches sidewall specifications."
+        }
+      ],
+      "critical": true,
+      "start_ts": "02:34",
+      "end_ts": "02:49",
+      "key_frame_ts": "02:45",
+      "id": "s9",
+      "has_frame": true
+    },
+    {
+      "title": "Reinstall wheel and secure quick release",
+      "instruction": "Guide the wheel into the rear dropouts with the chain on the smallest cog. Tighten the quick-release lever firmly and re-engage the brake quick release.",
+      "expected_end_state": "Wheel is centered in frame dropouts, quick release lever is clamped closed, and brake caliper is re-latched.",
+      "visual_checks": [
+        "Skewer lever pressed tightly against frame",
+        "Brake quick-release lever flipped down into locked position",
+        "Wheel centered between brake pads"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Leaving brake quick release unlatched",
+          "how_it_looks": "Brake pads sit wide away from rim, lever on caliper points up.",
+          "fix": "Flip caliper quick-release lever back down to engage rear brakes."
+        }
+      ],
+      "critical": true,
+      "start_ts": "02:50",
+      "end_ts": "03:10",
+      "key_frame_ts": "03:09",
+      "id": "s10",
+      "has_frame": true
+    }
+  ],
+  "status": "ready",
+  "error": null,
+  "source": "video",
+  "video_file": "expert.mp4",
+  "created_at": 1796921558.1985586,
+  "updated_at": 1796921715.1886458
+}

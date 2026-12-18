@@ -1,7 +1,8 @@
 .env
 .venv/
 node_modules/
-backend/data/
+backend/data/sessions/
+*.tmp
 __pycache__/
 *.pyc
 frontend/dist/

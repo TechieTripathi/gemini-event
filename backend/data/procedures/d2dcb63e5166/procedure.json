@@ -1,0 +1,169 @@
+{
+  "id": "d2dcb63e5166",
+  "title": "Pour-over coffee",
+  "station": "pour-over coffee brewing station",
+  "tools": [
+    "digital scale",
+    "manual coffee grinder",
+    "gooseneck kettle",
+    "wooden filter press tool"
+  ],
+  "parts": [
+    {
+      "name": "coffee beans",
+      "identifying_features": "Whole roasted brown coffee beans in a teal and white bag"
+    },
+    {
+      "name": "Kalita wave paper filter",
+      "identifying_features": "White fluted paper filter basket"
+    },
+    {
+      "name": "ceramic dripper",
+      "identifying_features": "Green ceramic cone dripper mounted on a wooden stand"
+    },
+    {
+      "name": "coffee mug",
+      "identifying_features": "Ceramic mug placed beneath the dripper stand"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Measure coffee beans",
+      "instruction": "Pour between 18 and 20 grams of whole coffee beans into the container on the scale.",
+      "expected_end_state": "Container filled with whole coffee beans placed on top of the digital scale display.",
+      "visual_checks": [
+        "Beans fill the dark wooden container",
+        "Container sits centered on the digital scale"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Incorrect bean weight",
+          "how_it_looks": "Scale reading significantly below 18g or above 20g.",
+          "fix": "Add or remove coffee beans until the scale reads between 18g and 20g."
+        }
+      ],
+      "critical": false,
+      "start_ts": "00:05",
+      "end_ts": "00:24",
+      "key_frame_ts": "00:24",
+      "id": "s1",
+      "has_frame": true
+    },
+    {
+      "title": "Grind coffee beans",
+      "instruction": "Pour the weighed beans into the manual grinder and rotate the crank handle until all beans are ground.",
+      "expected_end_state": "All whole coffee beans have been ground into medium-coarse grounds inside the grinder collection cup.",
+      "visual_checks": [
+        "Grinder handle turns smoothly with no remaining whole beans visible at top",
+        "Coffee grinds collected in lower receptacle"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Incomplete grinding",
+          "how_it_looks": "Whole or partially broken beans visible inside the top hopper.",
+          "fix": "Reattach crank handle and continue grinding until smooth."
+        }
+      ],
+      "critical": true,
+      "start_ts": "00:25",
+      "end_ts": "00:47",
+      "key_frame_ts": "00:46",
+      "id": "s2",
+      "has_frame": true
+    },
+    {
+      "title": "Set paper filter",
+      "instruction": "Place the Kalita paper filter into the dripper and press it gently with the wooden tool to seat it.",
+      "expected_end_state": "White fluted paper filter rests evenly inside the green ceramic dripper.",
+      "visual_checks": [
+        "Filter is centered in dripper cone",
+        "Ruffles of paper filter remain undamaged and uniform"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Crushed or crooked filter",
+          "how_it_looks": "Fluted edges of paper filter are collapsed or folded unevenly.",
+          "fix": "Adjust or replace the filter using the wooden press tool to form a neat basket."
+        }
+      ],
+      "critical": false,
+      "start_ts": "00:53",
+      "end_ts": "01:12",
+      "key_frame_ts": "01:10",
+      "id": "s3",
+      "has_frame": true
+    },
+    {
+      "title": "Add coffee grounds",
+      "instruction": "Pour the ground coffee into the filter paper and level the coffee bed.",
+      "expected_end_state": "Ground coffee forms a flat, even bed at the bottom of the paper filter.",
+      "visual_checks": [
+        "Coffee grinds fill the center of the paper filter basket",
+        "Surface of the coffee bed is level"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Uneven coffee bed",
+          "how_it_looks": "Coffee grounds piled steeply against one side of the paper filter.",
+          "fix": "Gently tap the side of the ceramic dripper to level out the grinds."
+        }
+      ],
+      "critical": false,
+      "start_ts": "01:13",
+      "end_ts": "01:25",
+      "key_frame_ts": "01:24",
+      "id": "s4",
+      "has_frame": true
+    },
+    {
+      "title": "Bloom coffee grinds",
+      "instruction": "Pour hot water rapidly across the coffee bed to saturate all grounds for 15 seconds.",
+      "expected_end_state": "Coffee grounds are fully wet and bubbling upward uniformly.",
+      "visual_checks": [
+        "Dark saturated coffee bed with no dry brown spots remaining",
+        "Water dripping slowly into mug beneath dripper"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Dry spots left in grounds",
+          "how_it_looks": "Patches of dry ground coffee visible on surface after blooming pour.",
+          "fix": "Pour a small extra splash of hot water directly over dry spots."
+        }
+      ],
+      "critical": true,
+      "start_ts": "01:35",
+      "end_ts": "01:43",
+      "key_frame_ts": "01:41",
+      "id": "s5",
+      "has_frame": true
+    },
+    {
+      "title": "Pour water consistently",
+      "instruction": "Pour hot water in steady circular motion close to the coffee bed until brewing completes.",
+      "expected_end_state": "Brewed liquid drips completely into the mug leaving a flat coffee bed.",
+      "visual_checks": [
+        "Gooseneck spout kept low near coffee surface during pour",
+        "Water level remains low and consistent above grounds"
+      ],
+      "common_mistakes": [
+        {
+          "mistake": "Pouring from too high",
+          "how_it_looks": "Water stream falling from high distance causing severe agitation and splashing.",
+          "fix": "Lower kettle spout closer to the top edge of the dripper."
+        }
+      ],
+      "critical": true,
+      "start_ts": "01:45",
+      "end_ts": "03:07",
+      "key_frame_ts": "03:06",
+      "id": "s6",
+      "has_frame": true
+    }
+  ],
+  "status": "ready",
+  "error": null,
+  "source": "video",
+  "video_file": "expert.mp4",
+  "created_at": 1796921729.2582872,
+  "updated_at": 1796921840.4165776
+}

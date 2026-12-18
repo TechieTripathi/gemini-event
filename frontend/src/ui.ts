@@ -49,6 +49,14 @@ export function fmtDuration(seconds: number | null | undefined): string {
   return m ? `${m}m ${String(r).padStart(2, "0")}s` : `${r}s`;
 }
 
+/** 1234 -> "1.2k", 2345678 -> "2.3M". */
+export function fmtTokens(n: number | null | undefined): string {
+  if (n === null || n === undefined || !isFinite(n)) return "–";
+  if (n < 1000) return String(Math.round(n));
+  if (n < 1_000_000) return `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}k`;
+  return `${(n / 1_000_000).toFixed(1)}M`;
+}
+
 export function fmtDate(epoch: number): string {
   return new Date(epoch * 1000).toLocaleString(undefined, {
     day: "numeric",

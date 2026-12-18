@@ -1,8 +1,8 @@
 import { api, urls } from "../api";
 import { MicCapture, PcmPlayer } from "../live/audio";
 import { type FunctionCall, LiveClient, type LiveStatus } from "../live/liveClient";
-import type { CheckResult, Procedure, Session, StepResult, Verdict } from "../types";
-import { STATUS_LABEL, clear, errorText, h, toast } from "../ui";
+import type { CheckResult, Procedure, Session, StepResult, TokenSummary, Verdict } from "../types";
+import { STATUS_LABEL, clear, errorText, fmtTokens, h, toast } from "../ui";
 
 const LIVE_FRAME_MS = 1000; // the Live API takes at most 1 frame per second
 const CHECK_MS = 1500; // checker cadence
@@ -44,6 +44,7 @@ export function coachPage(root: HTMLElement, procedureId: string) {
   const subtitles = h("div", { class: "subtitles" }, h("div", { class: "sub-coach" }), h("div", { class: "sub-op" }));
   const statusPill = h("span", { class: "pill" }, "Not started");
   const checkPill = h("span", { class: "pill pill-dim", title: "Visual checker" }, "Checker idle");
+  const tokenPill = h("span", { class: "pill pill-dim", title: "Gemini tokens used in this session" }, "Tokens –");
   const micBtn = h("button", { class: "btn btn-small", disabled: true }, "Mute mic");
   const meter = h("span", { class: "meter", "aria-hidden": true }, h("span"));
   const endBtn = h("button", { class: "btn btn-small btn-danger", disabled: true }, "End session");
@@ -91,6 +92,7 @@ export function coachPage(root: HTMLElement, procedureId: string) {
         h("div", { class: "coach-title" }, "Shadow"),
         statusPill,
         checkPill,
+        tokenPill,
         h("span", { class: "spacer" }),
         meter,
         micBtn,
@@ -204,6 +206,15 @@ export function coachPage(root: HTMLElement, procedureId: string) {
     if (s === "error") showBanner("alert", "Lost the connection to the coach.", detail ?? "", 15000);
   }
 
+  function setTokens(t: TokenSummary | undefined) {
+    if (!t) return;
+    tokenPill.textContent = `Tokens · coach ${fmtTokens(t.coach.total)} · checker ${fmtTokens(t.checker.total)}`;
+    tokenPill.title =
+      `Gemini tokens so far: ${t.total.toLocaleString()}\n` +
+      `Coach (Live): ${t.coach.input.toLocaleString()} in, ${t.coach.output.toLocaleString()} out, ${t.coach.turns} turns\n` +
+      `Checker: ${t.checker.input.toLocaleString()} in, ${t.checker.output.toLocaleString()} out, ${t.checker.calls} calls`;
+  }
+
   function setVerdict(v: Verdict | null, latency?: number) {
     if (!v) return;
     checkPill.textContent = `${VERDICT_LABEL[v.status] ?? v.status} · ${Math.round(v.confidence * 100)}%${latency ? ` · ${(latency / 1000).toFixed(1)}s` : ""}`;
@@ -252,6 +263,7 @@ export function coachPage(root: HTMLElement, procedureId: string) {
 
   function applySession(s: Session) {
     session = s;
+    setTokens(s.summary?.tokens);
     renderSteps();
     if (s.summary.completed && !finished) void onAllDone();
   }
@@ -364,6 +376,7 @@ export function coachPage(root: HTMLElement, procedureId: string) {
       const r: CheckResult = await api.check(session.id, blob);
       if (!alive || r.stale) return;
       setVerdict(r.verdict, r.latency_ms);
+      setTokens(r.tokens);
       if (r.alert && r.alert_message) {
         showBanner("alert", r.alert.description, r.alert.suggested_fix ? `Fix: ${r.alert.suggested_fix}` : "");
         softPending = null;
@@ -522,6 +535,9 @@ export function coachPage(root: HTMLElement, procedureId: string) {
         },
         onToolCall: (calls) => void onToolCall(calls),
         onToolCallCancellation: (ids) => addLog("system", `Tool call cancelled: ${ids.join(", ")}`),
+        onUsage: (input, output) => {
+          if (session) void api.usage(session.id, input, output).then((t) => alive && setTokens(t)).catch(() => {});
+        },
       });
 
       mic = new MicCapture();

@@ -66,7 +66,9 @@ class FakeGemini:
         self.check_calls = 0
         self.token_calls: list[dict] = []
 
-    def extract_procedure(self, video: Path) -> ExtractedProcedure:
+    def extract_procedure(self, video: Path, usage=None) -> ExtractedProcedure:
+        if usage is not None:
+            usage.add(5000, 800)
         def step(title, ts, critical=False):
             return ExtractedStep(
                 title=title, instruction=f"Do {title}.", expected_end_state=f"{title} done.",
@@ -79,8 +81,10 @@ class FakeGemini:
             steps=[step("Show white", "00:01"), step("Show red", "00:03", critical=True), step("Show blue", "00:05")],
         )
 
-    def check_frame(self, live_jpeg, reference_jpeg, procedure, step) -> Verdict:
+    def check_frame(self, live_jpeg, reference_jpeg, procedure, step, usage=None) -> Verdict:
         self.check_calls += 1
+        if usage is not None:
+            usage.add(1000, 50)
         if self.verdicts:
             return self.verdicts.pop(0)
         return Verdict(status="in_progress", confidence=0.6, reason="Working.", suggested_fix="")

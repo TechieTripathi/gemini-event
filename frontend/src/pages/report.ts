@@ -1,6 +1,6 @@
 import { api, urls } from "../api";
 import type { Procedure, Session } from "../types";
-import { STATUS_LABEL, clear, errorText, fmtDate, fmtDuration, h } from "../ui";
+import { STATUS_LABEL, clear, errorText, fmtDate, fmtDuration, fmtTokens, h } from "../ui";
 
 export function reportPage(root: HTMLElement, sessionId: string) {
   let alive = true;
@@ -51,6 +51,9 @@ export function reportPage(root: HTMLElement, sessionId: string) {
         tile("First time right", sum.first_time_right_pct === null ? "–" : `${sum.first_time_right_pct}%`, "steps done with no mistakes"),
         tile("Mistakes caught", String(sum.mistakes_caught), `${sum.mistakes_resolved} fixed during the session`),
         tile("Visual checks", String(sum.checks), sum.check_latency_ms_median ? `median ${(sum.check_latency_ms_median / 1000).toFixed(1)} s` : ""),
+        sum.tokens?.total
+          ? tile("Gemini tokens", fmtTokens(sum.tokens.total), `coach ${fmtTokens(sum.tokens.coach.total)} · checker ${fmtTokens(sum.tokens.checker.total)}`)
+          : tile("Gemini tokens", "–", "not recorded for this session"),
       ),
       h("h2", {}, "Steps"),
       h(

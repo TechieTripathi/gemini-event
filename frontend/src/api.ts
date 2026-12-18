@@ -7,6 +7,7 @@ import type {
   Session,
   SessionListItem,
   StepResult,
+  TokenSummary,
 } from "./types";
 
 export class ApiError extends Error {
@@ -115,6 +116,9 @@ export const api = {
     if (frame) fd.append("frame", frame, "frame.jpg");
     return form<Deviation>(`/api/sessions/${sessionId}/deviations`, fd);
   },
+
+  usage: (sessionId: string, input: number, output: number) =>
+    json<TokenSummary>("POST", `/api/sessions/${sessionId}/usage`, { input, output }),
 
   event: (sessionId: string, type: string, detail: string, step_id: string | null = null) =>
     json<void>("POST", `/api/sessions/${sessionId}/events`, { type, detail, step_id }),

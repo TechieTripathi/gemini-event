@@ -109,39 +109,14 @@ If you open a new terminal later, run the three `export` lines again.
 
 Run everything in this section from the `gemini-event` folder.
 
-### 5a. Add the deployment files (once)
+### 5a. Deployment files (already in the repo)
 
-Create a file named `Dockerfile`:
+You don't need to create anything. The repo already has:
 
-```dockerfile
-# 1. Build the frontend
-FROM node:22-slim AS web
-WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend/ ./
-RUN npm run build
+- [Dockerfile](Dockerfile): builds the frontend, installs the backend and ffmpeg, and copies in the four demo procedures from `backend/data/procedures`.
+- [.gcloudignore](.gcloudignore) and [.dockerignore](.dockerignore): keep `.env`, coaching sessions, `videos/`, `deck/` and installed packages out of the upload.
 
-# 2. Python backend, which also serves the built frontend
-FROM python:3.13-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY backend/requirements.txt backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt
-COPY backend/app backend/app
-COPY --from=web /web/dist frontend/dist
-WORKDIR /app/backend
-ENV PORT=8080
-CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]
-```
-
-Then create the ignore files, which keep your key, recordings and large folders out of the upload:
-
-```bash
-printf '%s\n' .env .venv node_modules '**/node_modules' frontend/dist \
-  backend/data videos deck '**/__pycache__' > .dockerignore
-cp .dockerignore .gcloudignore
-```
+If you add a new procedure locally and want it in the deployed app, commit its folder under `backend/data/procedures` and deploy again.
 
 ### 5b. Store the API key as a secret (once)
 
@@ -177,14 +152,16 @@ Keep these settings, because the app depends on them:
 ### 5d. Check it
 
 1. Open `https://YOUR-SERVICE-URL/api/health`. It should show `"ok":true` and `"api_key_set":true`.
-2. Open the Service URL in Chrome and add the terminal-block demo procedure.
-3. Upload `videos/breadboard-led.mp4` and wait for the steps to appear.
+2. Open the Service URL in Chrome. The library should list the four demo procedures: breadboard LED, ferrule crimping, pour-over coffee and bike inner tube.
+3. Optional: upload `videos/breadboard-led.mp4` to check that Gemini can read a new video. This uses some quota.
 4. Start a coaching session and allow the camera and microphone. This also works on a phone, because Cloud Run uses `https`.
 
 ## Know before the demo
 
 - **Uploads must be under 32 MB.** This is a Cloud Run limit for this kind of server. `breadboard-led.mp4` (3.4 MB) and `ferrule-crimping.mp4` (8.1 MB) fit. `bike-inner-tube.mp4` and `pour-over-coffee.mp4` are too big unless you compress them.
-- **Saved data can disappear.** Every redeploy or restart erases the procedures and reports. Add your demo procedure again after the last deploy, and don't redeploy just before presenting.
+- **The four demo procedures always come back.** They are built into the app, so every restart or redeploy starts with them as they are in the repo.
+- **Everything else can disappear.** Cloud Run can restart the app at any time, and every redeploy restarts it. That erases coaching reports, new uploads and any edits to the demo procedures. Make lasting edits locally, commit them and deploy again, and don't redeploy just before presenting.
+- **The expert video player may not play the coffee and bike videos** in the editor, because they are over Cloud Run's 32 MB response limit. Coaching doesn't use those videos, only the reference pictures, so it is unaffected.
 - **Anyone with the link can use your Gemini quota,** and can see or delete what is saved. The app has no login, so share the link only with the people who need it.
 - **Have a backup.** Keep `./run.sh` working on your laptop in case the venue network or Cloud Run has trouble.
 
@@ -207,6 +184,7 @@ gcloud run services delete shadow --region $REGION
 | The container failed to start | Run `gcloud run services logs read shadow --region $REGION` and read the last lines. |
 | 429 or "Quota exceeded" | The Gemini daily limit is used up. Set up billing (step 2). |
 | 413 error on upload | The video is over 32 MB. Use a smaller one. |
+| The four demo procedures are missing | Check that `backend/data/procedures` is in the repo and not listed in `.gcloudignore`, then deploy again. |
 
 ## Ready checklist
 
@@ -215,7 +193,7 @@ gcloud run services delete shadow --region $REGION
 - [ ] My Google Cloud project has billing linked
 - [ ] `gcloud auth list` shows my account
 - [ ] I did one test deploy and opened the link on my phone
-- [ ] My demo procedure is added on the deployed app
+- [ ] The deployed app lists the four demo procedures
 
 ## Official pages
 

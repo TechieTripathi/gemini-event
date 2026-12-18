@@ -1,0 +1,15 @@
+# Kept out of the container image and the Cloud Run upload
+.env
+.git
+.venv
+.vscode
+node_modules
+**/node_modules
+frontend/dist
+backend/data/sessions
+**/*.tmp
+videos
+deck
+**/__pycache__
+.pytest_cache
+**/.pytest_cache
